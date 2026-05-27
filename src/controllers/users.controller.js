@@ -36,6 +36,17 @@ export const createNewUser = async (req, res, next) => {
       return res.status(400).json({ error: "Nombre, email y contraseña son requeridos" });
     }
 
+    // Validación de formato de email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({ error: "El formato del email no es válido" });
+    }
+
+    // Validación de contraseña segura (mínimo 8 caracteres)
+    if (password.length < 8) {
+      return res.status(400).json({ error: "La contraseña debe tener al menos 8 caracteres" });
+    }
+
     // Hasheamos la contraseña antes de guardarla
     const saltRounds = 10;
     const hashedPassword = await bcrypt.hash(password, saltRounds);
@@ -64,9 +75,27 @@ export const updateExistingUser = async (req, res, next) => {
     const id = parseInt(req.params.id, 10);
     const { name, email, password } = req.body;
 
+    // Verificación de autorización: el usuario solo puede modificar su propia cuenta
+    if (req.user.id !== id) {
+      return res.status(403).json({ error: "No tienes permiso para modificar este usuario" });
+    }
+
     const exists = await userExists(id);
     if (!exists) {
       return res.status(404).json({ error: "Usuario no encontrado" });
+    }
+
+    // Validación de formato de email si se proporciona
+    if (email) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        return res.status(400).json({ error: "El formato del email no es válido" });
+      }
+    }
+
+    // Validación de contraseña segura si se proporciona
+    if (password && password.length < 8) {
+      return res.status(400).json({ error: "La contraseña debe tener al menos 8 caracteres" });
     }
 
     const userData = {};
@@ -89,6 +118,11 @@ export const updateExistingUser = async (req, res, next) => {
 export const deleteExistingUser = async (req, res, next) => {
   try {
     const id = parseInt(req.params.id, 10);
+
+    // Verificación de autorización: el usuario solo puede eliminar su propia cuenta
+    if (req.user.id !== id) {
+      return res.status(403).json({ error: "No tienes permiso para eliminar este usuario" });
+    }
 
     const exists = await userExists(id);
     if (!exists) {

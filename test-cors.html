@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demostración CORS - Cross-Origin Resource Sharing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+        
+        .section h3 {
+            color: #764ba2;
+            margin: 20px 0 10px 0;
+            font-size: 1.3em;
+        }
+        
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        
+        .test-area {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+            margin: 20px 0;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1em;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 5px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+        
+        .step {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border-left: 4px solid #764ba2;
+        }
+        
+        .step strong {
+            color: #764ba2;
+        }
+        
+        ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+        
+        li {
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌐 Demostración CORS</h1>
+            <p>Cross-Origin Resource Sharing - Lección Interactiva</p>
+        </header>
+        
+        <div class="content">
+            <!-- Sección 1: ¿Qué es CORS? -->
+            <div class="section">
+                <h2>📚 ¿Qué es CORS?</h2>
+                <p><strong>CORS (Cross-Origin Resource Sharing)</strong> es un mecanismo de seguridad implementado por los navegadores web que controla cómo las páginas web pueden solicitar recursos de un dominio diferente al suyo.</p>
+                
+                <h3>🔒 Same-Origin Policy (Política del Mismo Origen)</h3>
+                <p>Por defecto, los navegadores implementan la <span class="highlight">Same-Origin Policy</span>, que bloquea peticiones entre diferentes orígenes por seguridad.</p>
+                
+                <div class="warning">
+                    <strong>⚠️ Ejemplo de Orígenes Diferentes:</strong><br>
+                    • Este archivo HTML: <code>file:///C:/ruta/test-cors.html</code><br>
+                    • Tu API backend: <code>http://localhost:3001</code><br>
+                    <br>
+                    Son <strong>orígenes diferentes</strong> porque tienen diferente protocolo/host/puerto.
+                </div>
+                
+                <h3>✅ ¿Qué hace CORS?</h3>
+                <p>CORS permite que el servidor (tu API) autorice explícitamente qué orígenes pueden acceder a sus recursos mediante headers HTTP especiales.</p>
+            </div>
+
+            <!-- Sección 2: Cómo funciona -->
+            <div class="section">
+                <h2>⚙️ ¿Cómo Funciona CORS?</h2>
+                
+                <h3>1️⃣ Sin CORS (Bloqueado)</h3>
+                <div class="code-block">
+// En src/app.js - CORS comentado
+// app.use(cors());
+
+// El navegador bloquea la petición:
+❌ Access to fetch at 'http://localhost:3001/users' 
+   from origin 'null' has been blocked by CORS policy
+                </div>
+                
+                <h3>2️⃣ Con CORS (Permitido)</h3>
+                <div class="code-block">
+// En src/app.js - CORS activo
+app.use(cors());
+
+// El servidor responde con headers:
+✅ Access-Control-Allow-Origin: *
+✅ Access-Control-Allow-Methods: GET, POST, PUT, DELETE
+✅ Access-Control-Allow-Headers: Content-Type, Authorization
+                </div>
+                
+                <h3>🔄 Flujo de una Petición CORS</h3>
+                <div class="step">
+                    <strong>Paso 1:</strong> El navegador detecta que es una petición cross-origin
+                </div>
+                <div class="step">
+                    <strong>Paso 2:</strong> El navegador envía la petición al servidor
+                </div>
+                <div class="step">
+                    <strong>Paso 3:</strong> El servidor responde con headers CORS (si está configurado)
+                </div>
+                <div class="step">
+                    <strong>Paso 4:</strong> El navegador verifica los headers y permite/bloquea la respuesta
+                </div>
+            </div>
+
+            <!-- Sección 3: Demostración Práctica -->
+            <div class="section">
+                <h2>🧪 Demostración Práctica</h2>
+                
+                <div class="warning">
+                    <strong>📋 Instrucciones para la Demostración:</strong><br><br>
+                    <strong>Escenario 1 - CORS Bloqueado:</strong><br>
+                    1. Ve a <code>src/app.js</code> línea 12<br>
+                    2. Comenta la línea: <code>// app.use(cors());</code><br>
+                    3. Reinicia el servidor backend<br>
+                    4. Haz clic en "Probar Petición GET" abajo<br>
+                    5. Observa el error CORS en la consola y en pantalla<br><br>
+                    
+                    <strong>Escenario 2 - CORS Permitido:</strong><br>
+                    1. Ve a <code>src/app.js</code> línea 12<br>
+                    2. Descomenta la línea: <code>app.use(cors());</code><br>
+                    3. Reinicia el servidor backend<br>
+                    4. Haz clic en "Probar Petición GET" nuevamente<br>
+                    5. Observa que ahora funciona correctamente ✅
+                </div>
+                
+                <div class="test-area">
+                    <h3>🎯 Área de Pruebas</h3>
+                    <p>Haz clic en los botones para probar diferentes tipos de peticiones:</p>
+                    
+                    <button onclick="testGetRequest()">🔍 Probar Petición GET</button>
+                    <button onclick="testPostRequest()">📝 Probar Petición POST</button>
+                    <button onclick="clearResults()">🗑️ Limpiar Resultados</button>
+                    
+                    <div id="result"></div>
+                </div>
+            </div>
+
+            <!-- Sección 4: Análisis de Headers -->
+            <div class="section">
+                <h2>🔍 Headers CORS Importantes</h2>
+                
+                <h3>Access-Control-Allow-Origin</h3>
+                <p>Especifica qué orígenes pueden acceder al recurso.</p>
+                <div class="code-block">
+Access-Control-Allow-Origin: *              // Permite todos los orígenes
+Access-Control-Allow-Origin: http://localhost:3000  // Solo ese origen
+                </div>
+                
+                <h3>Access-Control-Allow-Methods</h3>
+                <p>Especifica qué métodos HTTP están permitidos.</p>
+                <div class="code-block">
+Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS
+                </div>
+                
+                <h3>Access-Control-Allow-Headers</h3>
+                <p>Especifica qué headers pueden enviarse en la petición.</p>
+                <div class="code-block">
+Access-Control-Allow-Headers: Content-Type, Authorization
+                </div>
+            </div>
+
+            <!-- Sección 5: Configuración en Express -->
+            <div class="section">
+                <h2>⚡ Configuración CORS en Express.js</h2>
+                
+                <h3>Opción 1: Permitir Todos los Orígenes (Desarrollo)</h3>
+                <div class="code-block">
+import cors from 'cors';
+
+app.use(cors());  // ← Permite todos los orígenes (*)
+                </div>
+                
+                <h3>Opción 2: Configuración Específica (Producción)</h3>
+                <div class="code-block">
+app.use(cors({
+  origin: 'http://localhost:3000',  // Solo este origen
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true  // Permite cookies
+}));
+                </div>
+                
+                <h3>Opción 3: Múltiples Orígenes</h3>
+                <div class="code-block">
+const allowedOrigins = [
+  'http://localhost:3000',
+  'https://miapp.com'
+];
+
+app.use(cors({
+  origin: function(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('No permitido por CORS'));
+    }
+  }
+}));
+                </div>
+            </div>
+
+            <!-- Sección 6: Conclusiones -->
+            <div class="section">
+                <h2>💡 Conclusiones Clave</h2>
+                <ul>
+                    <li><strong>CORS es una medida de seguridad del navegador</strong>, no del servidor</li>
+                    <li><strong>Sin CORS configurado</strong>, las peticiones cross-origin son bloqueadas</li>
+                    <li><strong>Con CORS configurado</strong>, el servidor autoriza explícitamente los accesos</li>
+                    <li><strong>En desarrollo</strong> es común usar <code>cors()</code> sin restricciones</li>
+                    <li><strong>En producción</strong> debes especificar orígenes permitidos específicos</li>
+                    <li><strong>Los headers CORS</strong> son enviados por el servidor en cada respuesta</li>
+                </ul>
+                
+                <div class="warning">
+                    <strong>⚠️ Importante para Producción:</strong><br>
+                    Nunca uses <code>app.use(cors())</code> sin restricciones en producción. 
+                    Siempre especifica los orígenes permitidos para evitar vulnerabilidades de seguridad.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3001';
+        
+        function showResult(message, type) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = `result ${type}`;
+            resultDiv.textContent = message;
+        }
+        
+        async function testGetRequest() {
+            showResult('⏳ Enviando petición GET a /users...', 'info');
+            
+            try {
+                const response = await fetch(`${API_URL}/users`);
+                const data = await response.json();
+                
+                showResult(
+                    `✅ ÉXITO - CORS está configurado correctamente\n\n` +
+                    `Status: ${response.status} ${response.statusText}\n` +
+                    `Headers CORS detectados:\n` +
+                    `- Access-Control-Allow-Origin: ${response.headers.get('access-control-allow-origin') || 'No presente'}\n\n` +
+                    `Datos recibidos:\n${JSON.stringify(data, null, 2)}`,
+                    'success'
+                );
+                
+                console.log('✅ Petición exitosa:', data);
+                console.log('📋 Headers de respuesta:', [...response.headers.entries()]);
+                
+            } catch (error) {
+                showResult(
+                    `❌ ERROR - CORS está bloqueando la petición\n\n` +
+                    `Tipo de error: ${error.name}\n` +
+                    `Mensaje: ${error.message}\n\n` +
+                    `🔧 Solución:\n` +
+                    `1. Ve a src/app.js\n` +
+                    `2. Descomenta la línea: app.use(cors());\n` +
+                    `3. Reinicia el servidor\n` +
+                    `4. Intenta nuevamente\n\n` +
+                    `💡 Abre la consola del navegador (F12) para ver el error completo de CORS`,
+                    'error'
+                );
+                
+                console.error('❌ Error CORS:', error);
+                console.log('📖 Lee el mensaje de error completo arriba para entender qué bloqueó el navegador');
+            }
+        }
+        
+        async function testPostRequest() {
+            showResult('⏳ Enviando petición POST a /auth/register...', 'info');
+            
+            try {
+                const testUser = {
+                    name: 'Usuario Test CORS',
+                    email: `test-cors-${Date.now()}@example.com`,
+                    password: 'password123'
+                };
+                
+                const response = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testUser)
+                });
+                
+                const data = await response.json();
+                
+                showResult(
+                    `✅ ÉXITO - CORS permite peticiones POST\n\n` +
+                    `Status: ${response.status} ${response.statusText}\n` +
+                    `Headers CORS detectados:\n` +
+                    `- Access-Control-Allow-Origin: ${response.headers.get('access-control-allow-origin') || 'No presente'}\n\n` +
+                    `Usuario creado:\n${JSON.stringify(data, null, 2)}`,
+                    'success'
+                );
+                
+                console.log('✅ POST exitoso:', data);
+                
+            } catch (error) {
+                showResult(
+                    `❌ ERROR - CORS está bloqueando la petición POST\n\n` +
+                    `Tipo de error: ${error.name}\n` +
+                    `Mensaje: ${error.message}\n\n` +
+                    `🔧 Las peticiones POST requieren CORS configurado\n` +
+                    `porque envían headers personalizados (Content-Type)\n\n` +
+                    `💡 Abre la consola (F12) para ver el error de CORS`,
+                    'error'
+                );
+                
+                console.error('❌ Error CORS en POST:', error);
+            }
+        }
+        
+        function clearResults() {
+            document.getElementById('result').textContent = '';
+            document.getElementById('result').className = 'result';
+            console.clear();
+            console.log('🧹 Resultados limpiados');
+        }
+        
+        // Mensaje inicial en consola
+        console.log('%c🌐 Demostración CORS Iniciada', 'font-size: 20px; color: #667eea; font-weight: bold;');
+        console.log('%c📚 Instrucciones:', 'font-size: 14px; color: #764ba2; font-weight: bold;');
+        console.log('1. Comenta/descomenta app.use(cors()) en src/app.js');
+        console.log('2. Reinicia el servidor backend');
+        console.log('3. Haz clic en los botones de prueba');
+        console.log('4. Observa los resultados aquí y en la página');
+        console.log('');
+        console.log('%c⚠️ Asegúrate de que el servidor esté corriendo en http://localhost:3001', 'color: orange;');
+    </script>
+</body>
+</html>
